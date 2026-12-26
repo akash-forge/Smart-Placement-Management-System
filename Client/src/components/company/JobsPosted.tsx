@@ -14,7 +14,7 @@ const JobsPosted = () => {
           >
             <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{job.title}</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">{job.location}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-500">Posted on: {job.posted}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Posted on: {job.posted}</p>
           </div>
         ))}
       </div>

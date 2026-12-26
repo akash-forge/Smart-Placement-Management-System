@@ -69,7 +69,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
 
   return (
     <div className="inset-0 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
+      <div className="bg-white dark:bg-gray-900 dark:text-gray-100 dark:border dark:border-gray-700 p-6 rounded-lg w-full max-w-md shadow-lg">
         <h2 className="text-xl font-semibold mb-4">Add Student</h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -79,7 +79,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               {...register('name', { required: 'Name is required' })}
               className="w-full border px-3 py-2 rounded"
             />
-            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>}
+            {errors.name && <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.name.message}</p>}
           </div>
 
           <div>
@@ -95,7 +95,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               })}
               className="w-full border px-3 py-2 rounded"
             />
-            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
+            {errors.email && <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.email.message}</p>}
           </div>
 
           <div>
@@ -104,7 +104,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               {...register('phone', { required: 'Phone number is required' })}
               className="w-full border px-3 py-2 rounded"
             />
-            {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>}
+            {errors.phone && <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.phone.message}</p>}
           </div>
 
              <div>
@@ -114,7 +114,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               className="w-full border px-3 py-2 rounded"
             />
             {errors.registerNumber && (
-              <p className="text-red-500 text-sm mt-1">{errors.registerNumber.message}</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.registerNumber.message}</p>
             )}
           </div>
 
@@ -125,7 +125,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               className="w-full border px-3 py-2 rounded"
             />
             {errors.department && (
-              <p className="text-red-500 text-sm mt-1">{errors.department.message}</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.department.message}</p>
             )}
           </div>
 
@@ -136,7 +136,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               className="w-full border px-3 py-2 rounded"
             />
             {errors.batch && (
-              <p className="text-red-500 text-sm mt-1">{errors.batch.message}</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.batch.message}</p>
             )}
           </div>
 
@@ -151,7 +151,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               })}
               className="w-full border px-3 py-2 rounded"
             />
-            {errors.year && <p className="text-red-500 text-sm mt-1">{errors.year.message}</p>}
+            {errors.year && <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.year.message}</p>}
           </div>
 
           <div>
@@ -162,7 +162,7 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
               className="w-full border px-3 py-2 rounded"
             />
             {errors.password && (
-              <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.password.message}</p>
             )}
           </div>
 
@@ -170,14 +170,14 @@ const AddStudentModal: React.FC<AddStudentModalProps> = ({ onClose, onSuccess })
             <Button
               type="button"
               onClick={onClose}
-              className="bg-gray-400 text-white px-4 py-2 rounded"
+              className="!bg-gray-600 !text-white hover:!bg-gray-700 dark:!bg-gray-700 dark:hover:!bg-gray-600 px-4 py-2 rounded"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-blue-600 text-white px-4 py-2 rounded"
+              className="!bg-gray-900 !text-white hover:!bg-lime-500 hover:!text-gray-900 dark:!bg-lime-500 dark:!text-gray-900 dark:hover:!bg-lime-400 px-4 py-2 rounded"
             >
               {isSubmitting ? 'Saving...' : 'Add Student'}
             </Button>

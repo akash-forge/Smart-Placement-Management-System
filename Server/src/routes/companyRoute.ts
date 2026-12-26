@@ -15,10 +15,10 @@ const router = express.Router();
 router.post('/', createCompany);
 
 router.get('/', verifyToken, getAllCompanies);
-router.get('/:id', verifyToken, getCompanyById);
+router.get('/:id', verifyToken, requireRole(['ADMIN', 'STAFF']), getCompanyById);
 router.patch('/:id', verifyToken, updateCompany);
 // Admin-only — deliberately separate from the self-edit route above.
 router.patch('/:id/verify', verifyToken, requireRole(['ADMIN']), verifyCompany);
-router.delete('/:id', verifyToken, requireRole(['ADMIN', 'STAFF']), deleteCompany);
+router.delete('/:id', verifyToken, requireRole(['ADMIN']), deleteCompany);
 
 export default router;

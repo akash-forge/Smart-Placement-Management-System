@@ -37,14 +37,13 @@ export default function SignUpForm() {
   } = useForm<FormData>();
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showConfirmPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
 
-  const password = watch("password");
   const selectedRole = watch("role");
 
   // The same "name" field feeds both the User record and the role's own
@@ -192,14 +191,14 @@ export default function SignUpForm() {
             <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-3 text-gray-500 bg-white dark:bg-gray-900">Or</span>
+            <span className="px-3 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800">Or</span>
           </div>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <Label>Role<span className="text-red-500">*</span></Label>
+            <Label>Role<span className="text-red-600 dark:text-red-400">*</span></Label>
             <select
               {...register("role", { required: "Role is required" })}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-lime-500"
@@ -212,7 +211,7 @@ export default function SignUpForm() {
           </div>
 
           <div>
-            <Label>{nameLabel}<span className="text-red-500">*</span></Label>
+            <Label>{nameLabel}<span className="text-red-600 dark:text-red-400">*</span></Label>
             <Input
               type="text"
               placeholder={nameLabel}
@@ -222,7 +221,7 @@ export default function SignUpForm() {
             />
           </div>
           <div>
-            <Label>Email<span className="text-red-500">*</span></Label>
+            <Label>Email<span className="text-red-600 dark:text-red-400">*</span></Label>
             <Input
               type="email"
               placeholder="Email"
@@ -238,7 +237,7 @@ export default function SignUpForm() {
             />
           </div>
           <div>
-            <Label>Phone Number<span className="text-red-500">*</span></Label>
+            <Label>Phone Number<span className="text-red-600 dark:text-red-400">*</span></Label>
             <Input
               type="tel"
               placeholder="Phone Number"
@@ -255,7 +254,7 @@ export default function SignUpForm() {
           {selectedRole === "STUDENT" && (
             <>
               <div>
-                <Label>Register Number<span className="text-red-500">*</span></Label>
+                <Label>Register Number<span className="text-red-600 dark:text-red-400">*</span></Label>
                 <Input
                   type="text"
                   placeholder="Register Number"
@@ -265,7 +264,7 @@ export default function SignUpForm() {
                 />
               </div>
               <div>
-                <Label>Department<span className="text-red-500">*</span></Label>
+                <Label>Department<span className="text-red-600 dark:text-red-400">*</span></Label>
                 <Input
                   type="text"
                   placeholder="e.g. Computer Science"
@@ -276,7 +275,7 @@ export default function SignUpForm() {
               </div>
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <Label>Batch<span className="text-red-500">*</span></Label>
+                  <Label>Batch<span className="text-red-600 dark:text-red-400">*</span></Label>
                   <Input
                     type="text"
                     placeholder="e.g. 2023-2027"
@@ -286,7 +285,7 @@ export default function SignUpForm() {
                   />
                 </div>
                 <div className="flex-1">
-                  <Label>Year<span className="text-red-500">*</span></Label>
+                  <Label>Year<span className="text-red-600 dark:text-red-400">*</span></Label>
                   <Input
                     type="number"
                     placeholder="e.g. 3"
@@ -302,7 +301,7 @@ export default function SignUpForm() {
           {selectedRole === "STAFF" && (
             <>
               <div>
-                <Label>Staff ID<span className="text-red-500">*</span></Label>
+                <Label>Staff ID<span className="text-red-600 dark:text-red-400">*</span></Label>
                 <Input
                   type="text"
                   placeholder="Staff ID"
@@ -320,7 +319,7 @@ export default function SignUpForm() {
                 />
               </div>
               <div>
-                <Label>Designation<span className="text-red-500">*</span></Label>
+                <Label>Designation<span className="text-red-600 dark:text-red-400">*</span></Label>
                 <Input
                   type="text"
                   placeholder="e.g. Placement Officer"
@@ -333,7 +332,7 @@ export default function SignUpForm() {
           )}
 
           <div>
-            <Label>Password<span className="text-red-500">*</span></Label>
+            <Label>Password<span className="text-red-600 dark:text-red-400">*</span></Label>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
@@ -362,7 +361,7 @@ export default function SignUpForm() {
           </div>
 
           <div>
-            <Label>Confirm Password<span className="text-red-500">*</span></Label>
+            <Label>Confirm Password<span className="text-red-600 dark:text-red-400">*</span></Label>
             <Input
               type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm Password"
@@ -386,14 +385,14 @@ export default function SignUpForm() {
           </div>
 
           {error && (
-            <p className="text-sm text-red-500 font-medium text-center">{error}</p>
+            <p className="text-sm text-red-600 font-medium text-center dark:text-red-400">{error}</p>
           )}
 
           <div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 text-sm font-anton uppercase tracking-wide text-white bg-gray-900 hover:bg-lime-500 hover:text-gray-900 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3 text-sm font-anton uppercase tracking-wide text-white bg-gray-900 hover:bg-lime-500 hover:text-gray-900 dark:bg-lime-500 dark:text-gray-900 dark:hover:bg-lime-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Creating Account..." : "Register"}
             </button>

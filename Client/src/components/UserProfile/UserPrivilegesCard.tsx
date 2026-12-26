@@ -41,7 +41,7 @@ export default function UserPrivilegesCard() {
 
   if (loading) return <div className="p-4">Loading user info...</div>;
 
-  if (error) return <div className="p-4 text-red-500">{error}</div>;
+  if (error) return <div className="p-4 text-red-600 dark:text-red-400">{error}</div>;
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">

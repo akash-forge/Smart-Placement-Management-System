@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/prisma';
 
 async function getOwnStudentId(userId: number): Promise<number | null> {
   const student = await prisma.student.findUnique({ where: { userId } });

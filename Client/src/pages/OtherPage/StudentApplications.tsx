@@ -3,13 +3,15 @@ import { Link } from "react-router-dom";
 import apiClient from "../../api/client";
 import { fileUrl } from "../../utils/fileUrl";
 
-type ApplicationStatus = "APPLIED" | "SHORTLISTED" | "REJECTED" | "HIRED";
+type ApplicationStatus = "APPLIED" | "INTERVIEW" | "REJECTED" | "HIRED";
 
 interface Application {
   id: number;
   status: ApplicationStatus;
   resumeUrl: string | null;
   appliedAt: string;
+  interviewAt?: string | null;
+  interviewNote?: string | null;
   job: {
     id: number;
     title: string;
@@ -21,10 +23,10 @@ interface Application {
 }
 
 const STATUS_STYLES: Record<ApplicationStatus, { label: string; className: string }> = {
-  APPLIED: { label: "Applied", className: "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400" },
-  SHORTLISTED: { label: "Shortlisted", className: "bg-lime-100 text-lime-700 dark:bg-lime-500/10 dark:text-lime-400" },
+  APPLIED: { label: "Applied", className: "bg-yellow-100 text-yellow-800 dark:bg-yellow-500/10 dark:text-yellow-300" },
+  INTERVIEW: { label: "Interview", className: "bg-lime-100 text-lime-800 dark:bg-lime-500/10 dark:text-lime-400" },
   HIRED: { label: "Hired", className: "bg-gray-900 text-lime-400 dark:bg-lime-500 dark:text-gray-900" },
-  REJECTED: { label: "Rejected", className: "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400" },
+  REJECTED: { label: "Rejected", className: "bg-red-100 text-red-800 dark:bg-red-500/10 dark:text-red-300" },
 };
 
 export default function StudentApplications() {
@@ -70,7 +72,7 @@ export default function StudentApplications() {
         </div>
         <Link
           to="/job-page"
-          className="inline-flex items-center justify-center px-5 py-3.5 text-sm font-medium bg-gray-900 text-white hover:bg-lime-500 hover:text-gray-900 transition"
+          className="inline-flex items-center justify-center px-5 py-3.5 text-sm font-medium bg-gray-900 text-white hover:bg-lime-500 hover:text-gray-900 dark:bg-lime-500 dark:text-gray-900 dark:hover:bg-lime-400 transition"
         >
           Browse Jobs
         </Link>
@@ -103,7 +105,7 @@ export default function StudentApplications() {
                   <div>
                     <Link
                       to={`/job/${app.job.id}`}
-                      className="font-anton uppercase text-lg text-gray-900 dark:text-white hover:text-lime-600 dark:hover:text-lime-400 transition-colors"
+                      className="font-anton uppercase text-lg text-gray-900 dark:text-white hover:text-lime-800 dark:hover:text-lime-400 transition-colors"
                     >
                       {app.job.title}
                     </Link>
@@ -116,9 +118,15 @@ export default function StudentApplications() {
                   </span>
                 </div>
 
-                <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
                   Applied on {new Date(app.appliedAt).toLocaleDateString()} · {app.job.employmentType}
                 </p>
+                {app.status === "INTERVIEW" && app.interviewAt && (
+                  <p className="mt-2 text-sm font-medium text-lime-800 dark:text-lime-300">
+                    Interview: {new Date(app.interviewAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
+                    {app.interviewNote ? ` · ${app.interviewNote}` : ""}
+                  </p>
+                )}
 
                 <div className="mt-3 flex items-center gap-4 text-sm">
                   {app.resumeUrl && (
@@ -126,7 +134,7 @@ export default function StudentApplications() {
                       href={fileUrl(app.resumeUrl)}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-lime-600 dark:text-lime-400 underline"
+                      className="text-lime-800 dark:text-lime-400 underline"
                     >
                       View submitted resume
                     </a>
@@ -134,7 +142,7 @@ export default function StudentApplications() {
                   {app.status === "APPLIED" && (
                     <button
                       onClick={() => handleWithdraw(app.id)}
-                      className="text-red-600 hover:text-red-700 font-semibold uppercase tracking-wide"
+                      className="text-red-600 hover:text-red-700 font-semibold uppercase tracking-wide dark:text-red-400"
                     >
                       Withdraw
                     </button>

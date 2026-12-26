@@ -16,6 +16,8 @@ import certificationRouter from './routes/certificationRoute';
 import projectRouter from './routes/projectRoute';
 import resumeRouter from './routes/resumeRoute';
 import applicationRouter from './routes/applicationRoute';
+import notificationRouter from './routes/notificationRoute';
+import dashboardRouter from './routes/dashboardRoute';
 import { CLIENT_URL, PORT } from './config/env';
 
 const app = express();
@@ -41,6 +43,8 @@ app.use('/certification', certificationRouter);
 app.use('/project', projectRouter);
 app.use('/resume', resumeRouter);
 app.use('/application', applicationRouter);
+app.use('/notification', notificationRouter);
+app.use('/dashboard', dashboardRouter);
 
 // Centralized error handler — controllers can now just `next(error)` on
 // unexpected failures instead of every single one repeating its own

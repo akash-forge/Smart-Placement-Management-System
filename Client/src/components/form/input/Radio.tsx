@@ -52,7 +52,7 @@ const Radio: React.FC<RadioProps> = ({
         <span
           className={`h-2 w-2 rounded-full bg-white ${
             checked ? "block" : "hidden"
-          }`}
+          } dark:bg-gray-900`}
         ></span>
       </span>
       {label}

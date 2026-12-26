@@ -1,12 +1,15 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/prisma';
+import { JWT_SECRET } from '../config/env';
+import fs from 'fs';
+import path from 'path';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
-const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET as string;
-
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET is not set. Add it to your .env file.');
+// Delete the previous avatar file once replaced. Only files this server named (avatar-...) are touched.
+function removeOldAvatar(oldUrl?: string | null, newUrl?: string) {
+  if (!oldUrl || oldUrl === newUrl) return;
+  const m = oldUrl.match(/\/uploads\/(avatar-[\w.-]+)$/);
+  if (m) fs.unlink(path.join(__dirname, '../../public/uploads', m[1]), () => {});
 }
 
 // GET all users
@@ -27,12 +30,20 @@ export const getAllUsers = async (req: any, res: any) => {
 
 // GET user by ID
 export const getUserById = async (req: any, res: any) => {
-  const { id } = req.params;
+  const userId = parseInt(req.params.id, 10);
+  if (isNaN(userId)) {
+    return res.status(400).json({ message: 'Invalid user ID' });
+  }
+
+  // A user's own record, or Admin/Staff: nobody else may read another account by id.
+  if (req.user?.id !== userId && req.user?.role !== 'ADMIN' && req.user?.role !== 'STAFF') {
+    return res.status(403).json({ message: 'You can only view your own account.' });
+  }
 
   try {
     const user = await prisma.user.findUnique({
       where: {
-        id: Number(id),
+        id: userId,
       },
       select: {
         id: true,
@@ -56,9 +67,19 @@ export const getUserById = async (req: any, res: any) => {
   }
 };
 
-//Create new user
+const ALLOWED_ROLES = ['ADMIN', 'STAFF', 'STUDENT', 'COMPANY'] as const;
+
+//Create new user (ADMIN only — enforced at route level)
 export const createUser = async (req: any, res: any) => {
   const { name, email, phoneno, password, role, avatarUrl } = req.body;
+
+  if (!name || !email || !phoneno || !password) {
+    return res.status(400).json({ message: 'Name, email, phone number, and password are required.' });
+  }
+
+  if (role !== undefined && !ALLOWED_ROLES.includes(role)) {
+    return res.status(400).json({ message: 'Invalid role.' });
+  }
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -150,14 +171,15 @@ export const putData = async (req: any, res: any) => {
 
   const { avatarUrl } = req.body;
 
-  if (!avatarUrl) {
+  if (avatarUrl === undefined) {
     return res.status(400).json({ message: "avatarUrl is required" });
   }
 
   try {
+    const before = await prisma.user.findUnique({ where: { id: userId }, select: { avatarUrl: true } });
     const updatedUser = await prisma.user.update({
       where: { id: userId },
-      data: { avatarUrl },
+      data: { avatarUrl: avatarUrl || null },
       select: {
         id: true,
         name: true,
@@ -168,6 +190,7 @@ export const putData = async (req: any, res: any) => {
       },
     });
 
+    removeOldAvatar(before?.avatarUrl, avatarUrl);
     return res.json(updatedUser);
   } catch (error) {
     console.error("Failed to update user avatar:", error);

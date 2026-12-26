@@ -28,7 +28,7 @@ enum VerificationStatus {
 
 enum ApplicationStatus {
   APPLIED
-  SHORTLISTED
+  INTERVIEW
   REJECTED
   HIRED
 }
@@ -45,6 +45,7 @@ model User {
   student Student?
   staff   Staff?
   company Company?
+  notifications Notification[]
 }
 
 model Company {
@@ -165,8 +166,25 @@ model Application {
   // replace/delete of their current resume doesn't change what the
   // company actually received.
   resumeUrl String?
+  // Set when the company moves the application to INTERVIEW.
+  interviewAt   DateTime?
+  interviewNote String?           @db.VarChar(500)
   appliedAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 
   @@unique([studentId, jobId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String   @db.Text
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
 }

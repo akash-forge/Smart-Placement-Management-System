@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import apiClient from "../../../api/client";
 import { DEFAULT_AVATAR_URL } from "../../../config/constants";
 import TableSkeletonRows from "../../common/TableSkeleton";
+import { fileUrl } from "../../../utils/fileUrl";
 
 interface Student {
   id: number;
@@ -18,9 +19,8 @@ interface Student {
   status: string;
   user: {
     avatarUrl?: string;
-  }
+  };
 }
-
 
 export default function StudentTable() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -32,7 +32,7 @@ export default function StudentTable() {
         const res = await apiClient.get("/student");
         setStudents(res.data);
       } catch (err) {
-        console.error("Failed to load companies", err);
+        console.error("Failed to load students", err);
       } finally {
         setLoading(false);
       }
@@ -52,7 +52,10 @@ export default function StudentTable() {
             <div className="flex items-center gap-3">
               <img
                 src={student.user?.avatarUrl || DEFAULT_AVATAR_URL}
-                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = DEFAULT_AVATAR_URL; }}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_AVATAR_URL;
+                }}
                 alt={student.name || "unknown"}
                 className="rounded-full w-10 h-10 object-cover"
               />
@@ -72,15 +75,15 @@ export default function StudentTable() {
           <td className="px-4 py-3">
             {student.resumeUrl ? (
               <a
-                href={student.resumeUrl}
+                href={fileUrl(student.resumeUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline dark:text-blue-400"
+                className="text-lime-800 underline dark:text-lime-400"
               >
-                {student.resumeUrl}
+                View Resume
               </a>
             ) : (
-              <span className="text-gray-400 italic">N/A</span>
+              <span className="text-gray-500 dark:text-gray-400 italic">N/A</span>
             )}
           </td>
           <td className="px-4 py-3">{student.cgpa || "N/A"}</td>
@@ -88,15 +91,16 @@ export default function StudentTable() {
           <td className="px-4 py-3">
             {student.status ? (
               <span
-                className={`px-2 py-1 rounded-full text-xs font-medium ${student.status.toLowerCase() === "placed"
-                    ? "bg-green-100 text-green-700"
-                    : "bg-red-100 text-red-800"
-                  }`}
+                className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  student.status.toLowerCase() === "placed"
+                    ? "bg-green-100 text-green-800 dark:bg-green-500/15 dark:text-green-300"
+                    : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"
+                }`}
               >
                 {student.status}
               </span>
             ) : (
-              <span className="text-gray-400 italic">N/A</span>
+              <span className="text-gray-500 dark:text-gray-400 italic">N/A</span>
             )}
           </td>
         </tr>

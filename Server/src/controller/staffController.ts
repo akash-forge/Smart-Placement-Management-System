@@ -1,8 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/prisma';
+import { notifyUsers, verificationNote, adminIds } from '../utils/notify';
 import bcrypt from 'bcrypt';
 import { getOptionalUser } from '../middleware/auth';
-
-const prisma = new PrismaClient();
 
 // Get all staff records
 export const getAllStaffs = async (req: any, res: any) => {
@@ -74,7 +73,7 @@ export const createStaff = async (req: any, res: any) => {
             name: userData.name,
             email: userData.email,
             password: hashedPassword,
-            role: userData.role, // e.g., 'STAFF'
+            role: 'STAFF',
             phoneno: userData.phoneno,
             avatarUrl: userData.avatarUrl,
           },
@@ -82,6 +81,7 @@ export const createStaff = async (req: any, res: any) => {
       },
     });
 
+    if (verificationStatus === 'PENDING') await notifyUsers(await adminIds(), { type: 'NEW_REGISTRATION', title: 'New staff registration', message: `${name} is waiting for verification.`, link: '/staff-list' });
     return res.status(201).json(newStaff);
   } catch (error: any) {
     console.error(error);
@@ -144,6 +144,7 @@ export const verifyStaff = async (req: any, res: any) => {
       data: { verificationStatus },
     });
 
+    if (verificationStatus !== 'PENDING') await notifyUsers(updated.userId, verificationNote('STAFF', verificationStatus));
     return res.status(200).json({ message: 'Updated', staff: updated });
   } catch (error) {
     return res.status(500).json({ message: 'Failed to update verification status' });

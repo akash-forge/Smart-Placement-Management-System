@@ -83,7 +83,7 @@ export default function StudentProjects() {
         </div>
         <Button
           onClick={() => setShowForm((prev) => !prev)}
-          className="!bg-gray-900 !text-white !rounded-none hover:!bg-lime-500 hover:!text-gray-900"
+          className="!bg-gray-900 !text-white dark:!bg-lime-500 dark:!text-gray-900 !rounded-none hover:!bg-lime-500 hover:!text-gray-900 dark:hover:!bg-lime-400"
         >
           {showForm ? "Cancel" : "Add Project"}
         </Button>
@@ -107,7 +107,7 @@ export default function StudentProjects() {
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
-            className="w-full border rounded px-4 py-2"
+            className="w-full border rounded px-4 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-white border-gray-300 dark:border-gray-700 dark:placeholder-gray-500"
           />
           <Input
             type="text"
@@ -133,7 +133,7 @@ export default function StudentProjects() {
           <Button
             type="submit"
             disabled={submitting}
-            className="!bg-gray-900 !text-white !rounded-none hover:!bg-lime-500 hover:!text-gray-900 disabled:opacity-60"
+            className="!bg-gray-900 !text-white dark:!bg-lime-500 dark:disabled:!bg-gray-700 dark:disabled:!text-gray-300 dark:disabled:opacity-100 dark:!text-gray-900 !rounded-none hover:!bg-lime-500 hover:!text-gray-900 dark:hover:!bg-lime-400 disabled:opacity-60"
           >
             {submitting ? "Saving..." : "Save Project"}
           </Button>
@@ -165,7 +165,7 @@ export default function StudentProjects() {
                 <h3 className="font-anton uppercase text-lg text-gray-900 dark:text-white">{project.title}</h3>
                 <button
                   onClick={() => handleDelete(project.id)}
-                  className="text-red-600 hover:text-red-700 text-sm font-semibold uppercase tracking-wide shrink-0"
+                  className="text-red-600 hover:text-red-700 text-sm font-semibold uppercase tracking-wide shrink-0 dark:text-red-400"
                 >
                   Delete
                 </button>
@@ -184,7 +184,7 @@ export default function StudentProjects() {
                   href={project.link}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm text-lime-600 dark:text-lime-400 underline mt-2 inline-block"
+                  className="text-sm text-lime-800 dark:text-lime-400 underline mt-2 inline-block"
                 >
                   View Project
                 </a>

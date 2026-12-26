@@ -89,11 +89,11 @@ export default function JobDescriptionPage() {
   };
 
   if (loading) {
-    return <div className="text-center py-10 text-gray-600">Loading...</div>;
+    return <div className="text-center py-10 text-gray-600 dark:text-gray-400">Loading...</div>;
   }
 
   if (!job) {
-    return <div className="text-center py-10 text-red-600">Job not found</div>;
+    return <div className="text-center py-10 text-red-600 dark:text-red-400">Job not found</div>;
   }
 
   const salary = formatSalary(job.salaryMin, job.salaryMax);
@@ -109,7 +109,7 @@ export default function JobDescriptionPage() {
       <ul className="list-none pl-0 text-gray-700 dark:text-gray-300 space-y-1">
         {items.map((item, i) => (
           <li key={i} className="flex gap-2">
-            <span className="text-lime-600 dark:text-lime-400 mt-1">▸</span>
+            <span className="text-lime-800 dark:text-lime-400 mt-1">▸</span>
             {item}
           </li>
         ))}
@@ -202,12 +202,12 @@ export default function JobDescriptionPage() {
             <button
               onClick={handleApply}
               disabled={applyDisabled}
-              className="px-8 py-3 bg-gray-900 text-white font-anton uppercase tracking-wide hover:bg-lime-500 hover:text-gray-900 transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-gray-900 disabled:hover:text-white"
+              className="px-8 py-3 bg-gray-900 text-white font-anton uppercase tracking-wide hover:bg-lime-500 hover:text-gray-900 dark:bg-lime-500 dark:text-gray-900 dark:hover:bg-lime-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-300 dark:disabled:opacity-100 dark:disabled:hover:bg-gray-700 dark:disabled:hover:text-gray-300 transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-gray-900 disabled:hover:text-white"
             >
               {applyLabel}
             </button>
             {applied && (
-              <Link to="/application" className="text-sm text-lime-600 dark:text-lime-400 underline">
+              <Link to="/application" className="text-sm text-lime-800 dark:text-lime-400 underline">
                 View my applications
               </Link>
             )}

@@ -71,7 +71,7 @@ export default function CompanyTable() {
                                 {company.website}
                             </a>
                         ) : (
-                            <span className="text-gray-400 italic">N/A</span>
+                            <span className="text-gray-500 dark:text-gray-400 italic">N/A</span>
                         )}
                     </td>
                     <td className="px-4 py-3">{company.address || "N/A"}</td>

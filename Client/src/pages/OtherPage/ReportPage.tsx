@@ -1,15 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import apiClient from "../../api/client";
 
-// Previously this page showed four hardcoded names ("Arjun Mehta",
-// "Neha Sharma"...) that never changed no matter what was actually in the
-// database. Now it reads real students from GET /student.
-//
-// Note: the schema only tracks a PLACED/UNPLACED boolean on Student (no
-// link to which company or what package) — so unlike the old fake data,
-// this report can't show a "Company" or "Package" column truthfully. If you
-// want that, it needs an Application/Placement table linking Student to Job
-// with an offer package, which doesn't exist yet.
 interface StudentReportEntry {
   id: number;
   name: string;
@@ -18,6 +9,9 @@ interface StudentReportEntry {
   batch: string;
   year: number;
   status: "PLACED" | "UNPLACED";
+  placedCompany: string | null;
+  jobRole: string | null;
+  packageRange: string | null;
 }
 
 export default function ReportPage() {
@@ -25,10 +19,14 @@ export default function ReportPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [deptFilter, setDeptFilter] = useState("ALL");
+  const [batchFilter, setBatchFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "PLACED" | "UNPLACED">("ALL");
+
   useEffect(() => {
-    const fetchStudents = async () => {
+    const fetchReport = async () => {
       try {
-        const res = await apiClient.get("/student");
+        const res = await apiClient.get("/metrics/report");
         setStudents(res.data);
       } catch (err: any) {
         console.error("Failed to fetch report data:", err);
@@ -38,14 +36,52 @@ export default function ReportPage() {
       }
     };
 
-    fetchStudents();
+    fetchReport();
   }, []);
 
-  const placedCount = students.filter((s) => s.status === "PLACED").length;
+  const departments = useMemo(
+    () => Array.from(new Set(students.map((s) => s.department).filter(Boolean))).sort(),
+    [students]
+  );
+  const batches = useMemo(
+    () => Array.from(new Set(students.map((s) => s.batch).filter(Boolean))).sort(),
+    [students]
+  );
+
+  const filtered = useMemo(() => {
+    return students.filter((s) => {
+      if (deptFilter !== "ALL" && s.department !== deptFilter) return false;
+      if (batchFilter !== "ALL" && s.batch !== batchFilter) return false;
+      if (statusFilter !== "ALL" && s.status !== statusFilter) return false;
+      return true;
+    });
+  }, [students, deptFilter, batchFilter, statusFilter]);
+
+  const placedCount = filtered.filter((s) => s.status === "PLACED").length;
 
   const handleExportCsv = () => {
-    const headers = ["Name", "Register Number", "Department", "Batch", "Year", "Status"];
-    const rows = students.map((s) => [s.name, s.registerNumber, s.department, s.batch, s.year, s.status]);
+    const headers = [
+      "Name",
+      "Register Number",
+      "Department",
+      "Batch",
+      "Year",
+      "Status",
+      "Placed Company",
+      "Job Role",
+      "Package",
+    ];
+    const rows = filtered.map((s) => [
+      s.name,
+      s.registerNumber,
+      s.department,
+      s.batch,
+      s.year,
+      s.status,
+      s.placedCompany ?? "",
+      s.jobRole ?? "",
+      s.packageRange ?? "",
+    ]);
     const csv = [headers, ...rows]
       .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
       .join("\n");
@@ -58,6 +94,9 @@ export default function ReportPage() {
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  const selectCls =
+    "border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white px-3 py-2 text-sm";
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
@@ -72,17 +111,58 @@ export default function ReportPage() {
           </h1>
           {!loading && !error && (
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              {placedCount} of {students.length} students placed
+              {placedCount} of {filtered.length} students placed
             </p>
           )}
         </div>
         <button
           onClick={handleExportCsv}
-          disabled={loading || students.length === 0}
-          className="px-6 py-2.5 bg-gray-900 text-white font-anton uppercase tracking-wide hover:bg-lime-500 hover:text-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={loading || filtered.length === 0}
+          className="px-6 py-2.5 bg-gray-900 text-white font-anton uppercase tracking-wide hover:bg-lime-500 hover:text-gray-900 dark:bg-lime-500 dark:text-gray-900 dark:hover:bg-lime-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Export Report (CSV)
         </button>
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-3">
+        <select
+          value={deptFilter}
+          onChange={(e) => setDeptFilter(e.target.value)}
+          className={selectCls}
+          aria-label="Filter by department"
+        >
+          <option value="ALL">All Departments</option>
+          {departments.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={batchFilter}
+          onChange={(e) => setBatchFilter(e.target.value)}
+          className={selectCls}
+          aria-label="Filter by batch"
+        >
+          <option value="ALL">All Batches</option>
+          {batches.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as "ALL" | "PLACED" | "UNPLACED")}
+          className={selectCls}
+          aria-label="Filter by placement status"
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="PLACED">Placed</option>
+          <option value="UNPLACED">Not Placed</option>
+        </select>
       </div>
 
       <div className="overflow-x-auto bg-white dark:bg-gray-900 border border-gray-900 dark:border-gray-700">
@@ -94,6 +174,9 @@ export default function ReportPage() {
               <th className="px-6 py-4">Department</th>
               <th className="px-6 py-4">Batch</th>
               <th className="px-6 py-4">Year</th>
+              <th className="px-6 py-4">Placed Company</th>
+              <th className="px-6 py-4">Job Role</th>
+              <th className="px-6 py-4">Package</th>
               <th className="px-6 py-4">Status</th>
             </tr>
           </thead>
@@ -101,7 +184,7 @@ export default function ReportPage() {
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  {Array.from({ length: 6 }).map((_, j) => (
+                  {Array.from({ length: 9 }).map((_, j) => (
                     <td key={j} className="px-6 py-4">
                       <div className="h-4 w-20 rounded bg-gray-200 dark:bg-white/[0.08]" />
                     </td>
@@ -110,27 +193,32 @@ export default function ReportPage() {
               ))
             ) : error ? (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-red-500">{error}</td>
+                <td colSpan={9} className="px-6 py-8 text-center text-red-600 dark:text-red-400">
+                  {error}
+                </td>
               </tr>
-            ) : students.length === 0 ? (
+            ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                <td colSpan={9} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                   No students found.
                 </td>
               </tr>
             ) : (
-              students.map((student) => (
+              filtered.map((student) => (
                 <tr key={student.id}>
                   <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{student.name}</td>
                   <td className="px-6 py-4">{student.registerNumber}</td>
                   <td className="px-6 py-4">{student.department}</td>
                   <td className="px-6 py-4">{student.batch}</td>
                   <td className="px-6 py-4">{student.year}</td>
+                  <td className="px-6 py-4">{student.placedCompany || "—"}</td>
+                  <td className="px-6 py-4">{student.jobRole || "—"}</td>
+                  <td className="px-6 py-4">{student.packageRange || "—"}</td>
                   <td className="px-6 py-4">
                     <span
                       className={`inline-block px-2 py-1 text-xs font-semibold rounded ${
                         student.status === "PLACED"
-                          ? "bg-lime-100 text-lime-700 dark:bg-lime-500/10 dark:text-lime-400"
+                          ? "bg-lime-100 text-lime-800 dark:bg-lime-500/10 dark:text-lime-400"
                           : "bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-400"
                       }`}
                     >

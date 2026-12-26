@@ -31,7 +31,7 @@ const EditCompanyProfile = () => {
             className="w-full px-4 py-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
           />
         </div>
-        <button className="px-6 py-2 mt-4 text-white bg-brand-500 rounded hover:bg-brand-600">
+        <button className="px-6 py-2 mt-4 text-white bg-gray-900 dark:bg-lime-500 dark:text-gray-900 rounded hover:bg-lime-500 hover:text-gray-900 dark:hover:bg-lime-400">
           Save Changes
         </button>
       </form>

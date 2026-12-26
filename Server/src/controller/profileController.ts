@@ -1,9 +1,9 @@
-import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import prisma from "../config/prisma";
 
 export const getUserProfile = async (req: any, res: any) => {
+  if (req.user?.id !== parseInt(req.params.id) && req.user?.role !== 'ADMIN') {
+    return res.status(403).json({ message: 'You can only view your own profile.' });
+  }
   let id = req.params.id;
   const { role } = req.query;
 
@@ -51,6 +51,8 @@ export const getUserProfile = async (req: any, res: any) => {
         });
         if (profile) {
           profile = {
+            profileId: profile.id,
+            staffId: profile.staffId,
             name: profile.user.name,
             email: profile.user.email,
             avatarUrl: profile.user.avatarUrl,
@@ -77,6 +79,7 @@ export const getUserProfile = async (req: any, res: any) => {
         });
         if (profile) {
           profile = {
+            profileId: profile.id,
             name: profile.user.name,
             email: profile.user.email,
             avatarUrl: profile.user.avatarUrl,
@@ -105,6 +108,7 @@ export const getUserProfile = async (req: any, res: any) => {
         });
         if (profile) {
           profile = {
+            profileId: profile.id,
             name: profile.name,
             email: profile.email,
             avatarUrl: profile.user.avatarUrl,

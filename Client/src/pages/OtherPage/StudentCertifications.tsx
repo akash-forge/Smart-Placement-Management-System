@@ -73,7 +73,7 @@ export default function StudentCertifications() {
         </div>
         <Button
           onClick={() => setShowForm((prev) => !prev)}
-          className="!bg-gray-900 !text-white !rounded-none hover:!bg-lime-500 hover:!text-gray-900"
+          className="!bg-gray-900 !text-white dark:!bg-lime-500 dark:!text-gray-900 !rounded-none hover:!bg-lime-500 hover:!text-gray-900 dark:hover:!bg-lime-400"
         >
           {showForm ? "Cancel" : "Add Certification"}
         </Button>
@@ -118,7 +118,7 @@ export default function StudentCertifications() {
           <Button
             type="submit"
             disabled={submitting}
-            className="!bg-gray-900 !text-white !rounded-none hover:!bg-lime-500 hover:!text-gray-900 disabled:opacity-60"
+            className="!bg-gray-900 !text-white dark:!bg-lime-500 dark:disabled:!bg-gray-700 dark:disabled:!text-gray-300 dark:disabled:opacity-100 dark:!text-gray-900 !rounded-none hover:!bg-lime-500 hover:!text-gray-900 dark:hover:!bg-lime-400 disabled:opacity-60"
           >
             {submitting ? "Saving..." : "Save Certification"}
           </Button>
@@ -148,7 +148,7 @@ export default function StudentCertifications() {
               <div>
                 <h3 className="font-anton uppercase text-lg text-gray-900 dark:text-white">{cert.name}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Issued by {cert.authority}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   {new Date(cert.issueDate).toLocaleDateString()}
                 </p>
                 {cert.credentialUrl && (
@@ -156,7 +156,7 @@ export default function StudentCertifications() {
                     href={cert.credentialUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm text-lime-600 dark:text-lime-400 underline"
+                    className="text-sm text-lime-800 dark:text-lime-400 underline"
                   >
                     View Credential
                   </a>
@@ -164,7 +164,7 @@ export default function StudentCertifications() {
               </div>
               <button
                 onClick={() => handleDelete(cert.id)}
-                className="text-red-600 hover:text-red-700 text-sm font-semibold uppercase tracking-wide"
+                className="text-red-600 hover:text-red-700 text-sm font-semibold uppercase tracking-wide dark:text-red-400"
               >
                 Delete
               </button>

@@ -1,6 +1,5 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/prisma';
+import { notifyUsers, verifiedStudentIds } from '../utils/notify';
 
 // NOTE: handlers here use `req: any, res: any` to match this codebase's
 // existing convention. Mixing strictly-typed Express handlers with the
@@ -92,6 +91,11 @@ export const postNewJobs = async (req: any, res: any) => {
     let companyId: number | undefined;
     if (req.user?.role === 'COMPANY') {
       const ownCompany = await prisma.company.findUnique({ where: { userId: req.user.id } });
+      // Enforced here, not only in the UI: an unverified company must not be able to post (and notify every student).
+      if (!ownCompany || ownCompany.verificationStatus !== 'VERIFIED') {
+        res.status(403).json({ code: 'NOT_VERIFIED', message: 'Your company must be verified by an admin before you can post jobs.' });
+        return;
+      }
       companyId = ownCompany?.id;
     }
 
@@ -114,6 +118,7 @@ export const postNewJobs = async (req: any, res: any) => {
       },
     });
 
+    await notifyUsers(await verifiedStudentIds(), { type: 'JOB', title: 'New job posted', message: `${title} at ${company}`, link: `/job/${newJob.id}` });
     res.status(201).json(newJob);
   } catch (err) {
     console.error(err);

@@ -1,11 +1,9 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/prisma';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import { RESUME_URL_PREFIX, isUsableResumeUrl } from '../utils/resume';
-
-const prisma = new PrismaClient();
 
 // Resumes live under public/uploads/resumes, which index.ts already serves
 // statically at /uploads — so a stored resumeUrl of "/uploads/resumes/x.pdf"

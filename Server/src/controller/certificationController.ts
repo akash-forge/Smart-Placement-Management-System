@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/prisma';
 
 // All of these are student-self-service — a student manages only their own
 // certifications. req.user.id is the User id (from the JWT); every

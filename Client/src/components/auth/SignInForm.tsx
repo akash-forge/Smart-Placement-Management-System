@@ -103,7 +103,7 @@ export default function SignInForm() {
               <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="p-2 text-gray-400 bg-white dark:bg-gray-900 sm:px-5 sm:py-2">
+              <span className="p-2 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-900 sm:px-5 sm:py-2">
                 Or
               </span>
             </div>
@@ -132,7 +132,7 @@ export default function SignInForm() {
                 />
                 <span
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500 dark:text-gray-400"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </span>
@@ -143,12 +143,6 @@ export default function SignInForm() {
               <Checkbox checked={isChecked} onChange={setIsChecked} />
               <span className="text-sm">Keep me logged in</span>
             </div>
-            <Link
-              to="/reset-password"
-              className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
-            >
-              Forgot password?
-            </Link>
             <Button type="submit" size="sm" className="w-full">
               Sign In
             </Button>
@@ -158,7 +152,7 @@ export default function SignInForm() {
               Don&apos;t have an account? {""}
               <Link
                 to="/signup"
-                className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                className="text-brand-500 hover:text-brand-600 dark:text-lime-400"
               >
                 Register
               </Link>

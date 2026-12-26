@@ -17,10 +17,6 @@ interface NavItem {
   new?: boolean;
 }
 
-interface UserSidebarProps {
-  role: Role;
-}
-
 const roleBasedMenus: Record<Role, NavItem[]> = {
   ADMIN: [
     {
@@ -83,7 +79,6 @@ const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const location = useLocation();
   const reduxUser = useSelector((state: RootState) => state.auth.user);
-  const id = reduxUser?.id;
   const role = reduxUser?.role;
   const isSuperUser = role === "ADMIN";
 
@@ -181,7 +176,7 @@ const AppSidebar: React.FC = () => {
                   <span className="menu-item-text">{nav.name}</span>
                   <ChevronDownIcon
                     className={`ml-auto w-5 h-5 transition-transform duration-200 ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                      ? "rotate-180 text-brand-500"
+                      ? "rotate-180 text-brand-500 dark:text-lime-400"
                       : ""
                       }`}
                   />
@@ -322,7 +317,7 @@ const AppSidebar: React.FC = () => {
             <div className="flex flex-col gap-4">
               <div>
                 <h2
-                  className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
+                  className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-500 dark:text-gray-400 ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
                     }`}
                 >
                   {isExpanded || isHovered || isMobileOpen ? (

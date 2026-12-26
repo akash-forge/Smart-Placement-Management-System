@@ -1,8 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/prisma';
+import { notifyUsers, verificationNote, studentReviewerIds } from '../utils/notify';
 import bcrypt from 'bcrypt';
 import { getOptionalUser } from '../middleware/auth';
-
-const prisma = new PrismaClient();
 
 // Get all students
 export const getAllStudents = async (req: any, res: any) => {
@@ -103,7 +102,7 @@ export const createStudent = async (req: any, res: any) => {
             name: userData.name || name, // fallback to student name
             email: userData.email,
             password: hashedPassword,
-            role: userData.role, // e.g., 'STUDENT'
+            role: 'STUDENT',
             phoneno: userData.phoneno || phone,
             avatarUrl: userData.avatarUrl,
           },
@@ -111,6 +110,7 @@ export const createStudent = async (req: any, res: any) => {
       },
     });
 
+    if (verificationStatus === 'PENDING') await notifyUsers(await studentReviewerIds(), { type: 'NEW_REGISTRATION', title: 'New student registration', message: `${name} (${registerNumber}) is waiting for verification.`, link: '/student-list' });
     res.status(201).json({ message: 'Student and user created', student: newStudent });
   } catch (error: any) {
     console.error(error);
@@ -197,6 +197,7 @@ export const verifyStudent = async (req: any, res: any) => {
       data: { verificationStatus },
     });
 
+    if (verificationStatus !== 'PENDING') await notifyUsers(updated.userId, verificationNote('STUDENT', verificationStatus));
     return res.status(200).json({ message: 'Updated', student: updated });
   } catch (error) {
     return res.status(500).json({ message: 'Failed to update verification status' });

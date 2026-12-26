@@ -64,7 +64,7 @@ export default function PlacementMetrics() {
           ) : (
             <h4 className="mt-5 font-anton text-4xl text-gray-900 dark:text-white">
               {metrics[key]}
-              <span className="text-lime-600 dark:text-lime-400">+</span>
+              <span className="text-lime-700 dark:text-lime-400">+</span>
             </h4>
           )}
           <span className="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">

@@ -22,6 +22,8 @@ layer(base);
   --color-lime-500: #9ee600;
   --color-lime-600: #7fb800;
   --color-lime-700: #5f8a00;
+  --color-lime-800: #3f5c00;
+  --color-lime-900: #2d4200;
   --color-lime-950: #16210a;
 
   --breakpoint-*: initial;
@@ -204,15 +206,17 @@ layer(base);
    showing through behind dark cards. A CSS variable that .dark overrides
    fixes that without needing JS to pick between two inline styles. */
 :root {
+  color-scheme: light;
   --app-bg: radial-gradient(circle at 15% 0%, rgba(158, 230, 0, 0.10), transparent 45%),
     radial-gradient(circle at 100% 100%, rgba(158, 230, 0, 0.06), transparent 40%), #fafafa;
 }
 .dark {
+  color-scheme: dark;
   --app-bg: radial-gradient(circle at 15% 0%, rgba(158, 230, 0, 0.07), transparent 45%),
     radial-gradient(circle at 100% 100%, rgba(158, 230, 0, 0.05), transparent 40%), #0a0a0a;
 }
 .app-bg {
-  background-image: var(--app-bg);
+  background: var(--app-bg);
 }
 
 /*
@@ -237,7 +241,11 @@ layer(base);
     cursor: pointer;
   }
   body {
-    @apply relative font-normal font-outfit z-1 bg-gray-50;
+    @apply relative font-normal font-outfit z-1 bg-gray-50 dark:bg-gray-950 dark:text-gray-100;
+  }
+  /* Default borders are gray-200 (bright lines on dark). Utilities that set their own colour still win. */
+  .dark *, .dark ::after, .dark ::before, .dark ::backdrop, .dark ::file-selector-button {
+    border-color: var(--color-gray-800, currentColor);
   }
 }
 
@@ -258,7 +266,7 @@ layer(base);
 }
 
 @utility menu-item-icon-active {
-  @apply text-brand-500 dark:text-brand-400;
+  @apply text-brand-500 dark:text-lime-400;
 }
 
 @utility menu-item-icon-size {
@@ -276,7 +284,7 @@ layer(base);
 }
 
 @utility menu-item-arrow-active {
-  @apply rotate-180 text-brand-500 dark:text-brand-400;
+  @apply rotate-180 text-brand-500 dark:text-lime-400;
 }
 
 @utility menu-item-arrow-inactive {
@@ -288,7 +296,7 @@ layer(base);
 }
 
 @utility menu-dropdown-item-active {
-  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
+  @apply bg-brand-50 text-brand-900 dark:bg-white/[0.06] dark:text-lime-400;
 }
 
 @utility menu-dropdown-item-inactive {
@@ -296,15 +304,15 @@ layer(base);
 }
 
 @utility menu-dropdown-badge {
-  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-brand-500 dark:text-brand-400;
+  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-brand-500 dark:text-lime-400;
 }
 
 @utility menu-dropdown-badge-active {
-  @apply bg-brand-100 dark:bg-brand-500/20;
+  @apply bg-brand-100 dark:bg-lime-500/20;
 }
 
 @utility menu-dropdown-badge-inactive {
-  @apply bg-brand-50 group-hover:bg-brand-100 dark:bg-brand-500/15 dark:group-hover:bg-brand-500/20;
+  @apply bg-brand-50 group-hover:bg-brand-100 dark:bg-lime-500/15 dark:group-hover:bg-lime-500/20;
 }
 @utility no-scrollbar {
   /* Chrome, Safari and Opera */
@@ -346,7 +354,7 @@ layer(base);
   @apply opacity-100;
 }
 .tableCheckbox:checked ~ span {
-  @apply border-brand-500 bg-brand-500;
+  @apply border-brand-500 bg-brand-500 dark:border-lime-500 dark:bg-lime-500;
 }
 
 /* third-party libraries CSS */
@@ -408,7 +416,7 @@ layer(base);
   @apply bg-gray-50! dark:bg-gray-900!;
 }
 .jvectormap-region.jvectormap-element {
-  @apply fill-gray-300! hover:fill-brand-500! dark:fill-gray-700! dark:hover:fill-brand-500!;
+  @apply fill-gray-300! hover:fill-brand-500! dark:fill-gray-700! dark:hover:fill-lime-500!;
 }
 .jvectormap-marker.jvectormap-element {
   @apply stroke-gray-200! dark:stroke-gray-800!;
@@ -782,7 +790,7 @@ span.flatpickr-weekday,
 }
 
 .form-check-input:checked ~ span {
-  @apply border-[6px] border-brand-500 bg-brand-500 dark:border-brand-500;
+  @apply border-[6px] border-brand-500 bg-brand-500 dark:border-lime-500;
 }
 
 .taskCheckbox:checked ~ .box span {
@@ -792,7 +800,7 @@ span.flatpickr-weekday,
   @apply text-gray-400 line-through;
 }
 .taskCheckbox:checked ~ .box {
-  @apply border-brand-500 bg-brand-500 dark:border-brand-500;
+  @apply border-brand-500 bg-brand-500 dark:border-lime-500;
 }
 
 .task {
@@ -826,4 +834,10 @@ span.flatpickr-weekday,
 
 .simplebar-scrollbar.simplebar-visible:before {
   @apply opacity-100;
+}
+
+/* Dark theme: selected dates use the lime accent */
+.dark .flatpickr-day.selected, .dark .flatpickr-day.startRange, .dark .flatpickr-day.endRange,
+.dark .flatpickr-day.selected:hover, .dark .flatpickr-day.startRange:hover, .dark .flatpickr-day.endRange:hover {
+  background: #9ee600 !important; border-color: #9ee600 !important; color: #101828 !important;
 }

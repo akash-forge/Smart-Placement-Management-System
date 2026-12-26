@@ -14,8 +14,8 @@ const router = express.Router();
 // Public — signup flow (creates the User + Student record together)
 router.post('/', createStudent);
 
-router.get('/', verifyToken, getAllStudents);
-router.get('/:id', verifyToken, getStudentById);
+router.get('/', verifyToken, requireRole(['ADMIN', 'STAFF']), getAllStudents);
+router.get('/:id', verifyToken, requireRole(['ADMIN', 'STAFF']), getStudentById);
 router.patch('/:id', verifyToken, updateStudent);
 // Admin or Staff — separate from the self-edit route above. A Staff
 // account must itself be verified before it can verify/delete students.

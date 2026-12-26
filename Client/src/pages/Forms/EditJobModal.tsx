@@ -70,7 +70,7 @@ export default function EditJobModal({
 
   return (
     <div className="inset-0 z-50 bg-opacity-30 flex justify-center items-center">
-      <div className="bg-white w-full max-w-2xl p-6 border border-gray-900 overflow-y-auto max-h-screen">
+      <div className="bg-white dark:bg-gray-900 dark:text-gray-100 w-full max-w-2xl p-6 border border-gray-900 dark:border-gray-700 overflow-y-auto max-h-screen">
         <h2 className="font-anton uppercase text-2xl mb-4">Edit Job</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
@@ -99,7 +99,7 @@ export default function EditJobModal({
             value={formData.description}
             onChange={handleChange}
             placeholder="Description"
-            className="w-full border px-4 py-2 rounded"
+            className="w-full border px-4 py-2 rounded bg-white dark:bg-gray-900 text-gray-900 dark:text-white border-gray-300 dark:border-gray-700 dark:placeholder-gray-500"
           />
           <Input
             name="employmentType"
@@ -135,13 +135,13 @@ export default function EditJobModal({
             <Button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border rounded hover:bg-gray-100"
+              className="px-4 py-2 border rounded hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/[0.06]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="!bg-gray-900 !text-white !rounded-none hover:!bg-lime-500 hover:!text-gray-900"
+              className="!bg-gray-900 !text-white dark:!bg-lime-500 dark:!text-gray-900 !rounded-none hover:!bg-lime-500 hover:!text-gray-900 dark:hover:!bg-lime-400"
             >
               Update Job
             </Button>

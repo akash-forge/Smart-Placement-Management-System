@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import apiClient from '../../api/client';
+import { fileUrl } from '../../utils/fileUrl';
 import AddStudentModal from '../Forms/AddStudentModal';
 import EditStudentModal from '../Forms/EditStudentModal';
 import Button from '../../components/ui/button/Button';
@@ -23,10 +24,10 @@ interface Student {
 const statusBadge = (status: Student['verificationStatus']) => {
   const styles =
     status === 'VERIFIED'
-      ? 'bg-lime-100 text-lime-700'
+      ? 'bg-lime-100 text-lime-800 dark:bg-lime-500/15 dark:text-lime-300'
       : status === 'REJECTED'
-      ? 'bg-red-100 text-red-700'
-      : 'bg-yellow-100 text-yellow-700';
+      ? 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300'
+      : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-500/15 dark:text-yellow-300';
   const label = status === 'VERIFIED' ? 'Verified' : status === 'REJECTED' ? 'Rejected' : 'Pending';
   return <span className={`inline-block px-2 py-1 text-xs font-semibold rounded ${styles}`}>{label}</span>;
 };
@@ -80,7 +81,7 @@ const StudentListPage: React.FC = () => {
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-semibold">Student List</h2>
         <Button
-          className="bg-blue-600 text-white px-4 py-2 rounded"
+          className="!bg-gray-900 !text-white hover:!bg-lime-500 hover:!text-gray-900 dark:!bg-lime-500 dark:!text-gray-900 dark:hover:!bg-lime-400 px-4 py-2 rounded"
           onClick={() => setShowAddModal(true)}
         >
           Add Student
@@ -110,7 +111,7 @@ const StudentListPage: React.FC = () => {
 
       <table className="w-full border mt-4">
         <thead>
-          <tr className="bg-gray-200">
+          <tr className="bg-gray-200 dark:bg-white/[0.06]">
             <th className="p-2 border">Name</th>
             <th className="p-2 border">Email</th>
             <th className="p-2 border">Phone</th>
@@ -135,7 +136,20 @@ const StudentListPage: React.FC = () => {
               <td className="p-2 border">{student.department}</td>
               <td className="p-2 border">{student.batch}</td>
               <td className="p-2 border">{student.year}</td>
-              <td className="p-2 border">{student.resumeUrl}</td>
+              <td className="p-2 border">
+                {student.resumeUrl ? (
+                  <a
+                    href={fileUrl(student.resumeUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-lime-800 underline dark:text-lime-400"
+                  >
+                    View
+                  </a>
+                ) : (
+                  '—'
+                )}
+              </td>
               <td className="p-2 border">{student.Cgpa}</td>
               <td className="p-2 border">{student.skills}</td>
               <td className="p-2 border">{statusBadge(student.verificationStatus)}</td>
@@ -144,7 +158,7 @@ const StudentListPage: React.FC = () => {
                   <Button
                     onClick={() => handleSetStatus(student, 'VERIFIED')}
                     disabled={updatingId === student.id}
-                    className="bg-lime-600 text-white px-2 py-4 rounded disabled:opacity-50"
+                    className="bg-lime-800 text-white px-2 py-4 rounded disabled:opacity-50"
                     title="Approve"
                   >
                     <FaCheck style={{ cursor: 'pointer' }} />
@@ -162,7 +176,7 @@ const StudentListPage: React.FC = () => {
                 )}
                <Button
                   onClick={() => setEditStudent(student)}
-                  className="bg-green-500 text-white px-2 py-4 rounded"
+                  className="bg-green-600 text-white px-2 py-4 rounded"
                 >
                   <FaEdit style={{ cursor: 'pointer' }} />
                 </Button>

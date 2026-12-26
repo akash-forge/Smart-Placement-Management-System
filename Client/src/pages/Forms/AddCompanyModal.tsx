@@ -56,7 +56,7 @@ const AddCompanyModal: React.FC<AddCompanyModalProps> = ({ onClose, onSuccess })
 
   return (
     <div className="inset-0 flex justify-center items-center z-50">
-      <div className="bg-white p-6 rounded-lg w-full max-w-lg shadow-xl">
+      <div className="bg-white dark:bg-gray-900 dark:text-gray-100 dark:border dark:border-gray-700 p-6 rounded-lg w-full max-w-lg shadow-xl">
         <h2 className="text-xl font-semibold mb-4">Add Company</h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -66,7 +66,7 @@ const AddCompanyModal: React.FC<AddCompanyModalProps> = ({ onClose, onSuccess })
               {...register('name', { required: 'Name is required' })}
               className="w-full border px-3 py-2 rounded"
             />
-            {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+            {errors.name && <p className="text-red-600 text-sm dark:text-red-400">{errors.name.message}</p>}
           </div>
 
           <div>
@@ -76,7 +76,7 @@ const AddCompanyModal: React.FC<AddCompanyModalProps> = ({ onClose, onSuccess })
               {...register('email', { required: 'Email is required' })}
               className="w-full border px-3 py-2 rounded"
             />
-            {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+            {errors.email && <p className="text-red-600 text-sm dark:text-red-400">{errors.email.message}</p>}
           </div>
 
           <div>
@@ -85,7 +85,7 @@ const AddCompanyModal: React.FC<AddCompanyModalProps> = ({ onClose, onSuccess })
               {...register('phone', { required: 'Phone number is required' })}
               className="w-full border px-3 py-2 rounded"
             />
-            {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
+            {errors.phone && <p className="text-red-600 text-sm dark:text-red-400">{errors.phone.message}</p>}
           </div>
           <div>
             <Label className="block font-medium mb-1">Password</Label>
@@ -95,7 +95,7 @@ const AddCompanyModal: React.FC<AddCompanyModalProps> = ({ onClose, onSuccess })
               className="w-full border px-3 py-2 rounded"
             />
             {errors.password && (
-              <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+              <p className="text-red-600 text-sm mt-1 dark:text-red-400">{errors.password.message}</p>
             )}
           </div>
           <div>
@@ -131,14 +131,14 @@ const AddCompanyModal: React.FC<AddCompanyModalProps> = ({ onClose, onSuccess })
             <button
               type="button"
               onClick={onClose}
-              className="bg-gray-400 text-white px-4 py-2 rounded"
+              className="!bg-gray-600 !text-white hover:!bg-gray-700 dark:!bg-gray-700 dark:hover:!bg-gray-600 px-4 py-2 rounded"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-blue-600 text-white px-4 py-2 rounded"
+              className="!bg-gray-900 !text-white hover:!bg-lime-500 hover:!text-gray-900 dark:!bg-lime-500 dark:!text-gray-900 dark:hover:!bg-lime-400 px-4 py-2 rounded"
             >
               {isSubmitting ? 'Saving...' : 'Add Company'}
             </button>

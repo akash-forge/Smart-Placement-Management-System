@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import { RootState } from "../../reduxStore/store";
-import { logout, setUser } from "../../reduxStore/authSlice";
+import { logout, mergeUser } from "../../reduxStore/authSlice";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import apiClient from "../../api/client";
@@ -11,8 +11,6 @@ import { DEFAULT_AVATAR_URL } from "../../config/constants";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
-  const [, setFormData] = useState<{ avatarUrl?: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -29,7 +27,7 @@ export default function UserDropdown() {
     apiClient
       .get(`/user/${user.id}`)
       .then((response) => {
-        dispatch(setUser(response.data));
+        dispatch(mergeUser(response.data));
       })
       .catch((err) => {
         console.error("Error fetching user:", err);
@@ -37,34 +35,6 @@ export default function UserDropdown() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, dispatch]);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user?.id) return;
-
-    const tempUrl = URL.createObjectURL(file);
-    setFormData({ avatarUrl: tempUrl });
-
-    try {
-      const form = new FormData();
-      form.append("avatar", file);
-
-      const uploadRes = await apiClient.post("/upload", form, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      const uploadedUrl = uploadRes.data.avatarUrl;
-
-      await apiClient.put(`/user/${user.id}`, {
-        avatarUrl: uploadedUrl,
-      });
-
-      dispatch(setUser({ ...user, avatarUrl: uploadedUrl }));
-      setFormData({ avatarUrl: uploadedUrl });
-    } catch (err) {
-      console.error("Image upload failed:", err);
-      setError("Image upload failed");
-    }
-  };
 
   const handleLogout = () => {
     // redux-persist clears the persisted copy automatically on logout()
@@ -112,12 +82,6 @@ export default function UserDropdown() {
         onClose={closeDropdown}
         className="absolute right-0 mt-[17px] w-[260px] rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
       >
-        <div className="flex items-center gap-3 mb-3">
-          <label className="text-xs font-medium">Update Profile</label>
-          <input type="file" accept="image/*" onChange={handleImageUpload} />
-        </div>
-
-        {error && <p className="text-red-500 text-sm">{error}</p>}
 
         <div>
           <span className="block font-medium text-gray-700 dark:text-gray-400">
@@ -145,7 +109,7 @@ export default function UserDropdown() {
         <div className="pt-3">
           <button
             onClick={handleLogout}
-            className="w-full px-4 py-2 text-sm font-medium text-left text-red-600 hover:text-red-800 dark:hover:text-red-400"
+            className="w-full px-4 py-2 text-sm font-medium text-left text-red-600 hover:text-red-800 dark:hover:text-red-400 dark:text-red-400"
           >
             Log out
           </button>

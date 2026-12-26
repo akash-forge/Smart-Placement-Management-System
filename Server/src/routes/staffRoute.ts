@@ -14,8 +14,8 @@ const router = express.Router();
 // Public — signup flow (creates the User + Staff record together)
 router.post('/', createStaff);
 
-router.get('/', verifyToken, getAllStaffs);
-router.get('/:id', verifyToken, getStaffById);
+router.get('/', verifyToken, requireRole(['ADMIN']), getAllStaffs);
+router.get('/:id', verifyToken, requireRole(['ADMIN']), getStaffById);
 router.patch('/:id', verifyToken, updateStaff);
 // Admin-only — separate from the self-edit route above.
 router.patch('/:id/verify', verifyToken, requireRole(['ADMIN']), verifyStaff);

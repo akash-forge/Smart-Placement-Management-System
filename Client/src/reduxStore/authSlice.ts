@@ -38,6 +38,10 @@ const authSlice = createSlice({
     // changes on its own — if an admin approves the account afterward in
     // the same browser session, the stored snapshot goes stale until this
     // runs. See VerificationBanner, which calls this on a periodic refresh.
+    // Patch fields of the signed-in user without replacing the whole object (setUser would drop verificationStatus).
+    mergeUser(state, action: PayloadAction<Partial<User>>) {
+      if (state.user) state.user = { ...state.user, ...action.payload };
+    },
     updateVerificationStatus(
       state,
       action: PayloadAction<"PENDING" | "VERIFIED" | "REJECTED">
@@ -53,5 +57,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { login, setUser, logout, updateVerificationStatus } = authSlice.actions;
+export const { login, setUser, logout, mergeUser, updateVerificationStatus } = authSlice.actions;
 export default authSlice.reducer;

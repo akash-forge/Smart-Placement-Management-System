@@ -18,7 +18,7 @@ const Applications = () => {
                 app.status === "Pending"
                   ? "bg-yellow-200 text-yellow-800"
                   : "bg-green-200 text-green-800"
-              }`}
+              } dark:text-green-400 dark:text-yellow-400`}
             >
               {app.status}
             </span>

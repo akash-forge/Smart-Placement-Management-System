@@ -1,26 +1,22 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/prisma';
+import { notifyUsers, verificationNote, adminIds } from '../utils/notify';
 import bcrypt from 'bcrypt'; 
 import { getOptionalUser } from '../middleware/auth';
 
-const prisma = new PrismaClient();
-
 export const getAllCompanies = async (req: any, res: any) => {
   try {
-    const companies = await prisma.company.findMany({
-      include: {
-        user: {
-          select: {
-            name: true,
-            avatarUrl: true,
-          },
-        },
-      },
-    });
-
+    const privileged = req.user.role === 'ADMIN' || req.user.role === 'STAFF';
+    const companies = privileged
+      ? await prisma.company.findMany({ include: { user: { select: { id: true, avatarUrl: true } } } })
+      // Everyone else gets the public details of verified companies only: no e-mail, phone or status.
+      : await prisma.company.findMany({
+          where: { verificationStatus: 'VERIFIED' },
+          select: { id: true, name: true, industry: true, website: true, address: true, description: true },
+        });
     res.status(200).json(companies);
   } catch (error) {
-    console.error("Failed to fetch companies:", error);
-    res.status(500).json({ message: "Failed to fetch companies", error });
+    console.error('Error fetching companies:', error);
+    res.status(500).json({ message: 'Failed to fetch companies' });
   }
 };
 
@@ -74,7 +70,7 @@ export const createCompany = async (req: any, res: any) => {
             name: userData.name,
             email: userData.email,
             password: hashedPassword,
-            role: userData.role,
+            role: 'COMPANY',
             phoneno: userData.phoneno,
             avatarUrl: userData.avatarUrl,
           }, 
@@ -83,6 +79,7 @@ export const createCompany = async (req: any, res: any) => {
     });
 
 
+    if (verificationStatus === 'PENDING') await notifyUsers(await adminIds(), { type: 'NEW_REGISTRATION', title: 'New company registration', message: `${name} is waiting for verification.`, link: '/company-list' });
     res.status(201).json(newCompany);
   } catch (error: any) {
     console.error(error);
@@ -141,6 +138,7 @@ export const verifyCompany = async (req: any, res: any) => {
       data: { verificationStatus },
     });
 
+    if (verificationStatus !== 'PENDING') await notifyUsers(updated.userId, verificationNote('COMPANY', verificationStatus));
     return res.status(200).json({ message: 'Updated', company: updated });
   } catch (error) {
     return res.status(500).json({ message: 'Failed to update verification status' });

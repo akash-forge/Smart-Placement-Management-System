@@ -13,7 +13,6 @@ import StudentResume from "./pages/OtherPage/StudentResume";
 import StudentCertifications from "./pages/OtherPage/StudentCertifications";
 import CompanyApplications from "./pages/OtherPage/CompanyApplications";
 import CompanyJobPost from "./pages/OtherPage/CompanyJobPost";
-import ForgetPasswordForm from "./components/auth/ForgetPasswordForm";
 import CompanyListPage from "./pages/Tables/CompanyList";
 import StaffListPage from "./pages/Tables/StaffList";
 import StudentListPage from "./pages/Tables/StudentList";
@@ -35,7 +34,6 @@ export default function App() {
           {/* Auth Layout — public */}
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
-          <Route path="/reset-password" element={<ForgetPasswordForm />} />
 
           {/* Any signed-in user */}
           <Route element={<ProtectedRoute />}>
@@ -57,11 +55,13 @@ export default function App() {
           </Route>
 
           {/* Admin / Staff only — adjust the role list to match your actual policy */}
-          <Route element={<ProtectedRoute allowedRoles={["ADMIN", "STAFF"]} />}>
-            <Route element={<AppLayout />}>
+          <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
               <Route path="/staff-list" element={<StaffListPage />} />
-              <Route path="/student-list" element={<StudentListPage />} />
               <Route path="/company-list" element={<CompanyListPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={["ADMIN", "STAFF"]} />}>
+            <Route element={<AppLayout />}>
+              <Route path="/student-list" element={<StudentListPage />} />
               <Route path="/report" element={<ReportPage />} />
             </Route>
           </Route>

@@ -1,15 +1,6 @@
 import jwt from 'jsonwebtoken';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
-
-const JWT_SECRET = process.env.JWT_SECRET as string;
-
-if (!JWT_SECRET) {
-  // Fail loudly at boot rather than silently signing/verifying tokens with
-  // `undefined`, which would make every token "valid" against no secret.
-  throw new Error('JWT_SECRET is not set. Add it to your .env file.');
-}
+import prisma from '../config/prisma';
+import { JWT_SECRET } from '../config/env';
 
 export interface AuthPayload {
   id: number;

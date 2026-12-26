@@ -90,7 +90,7 @@ export default function StudentResume() {
         <Button
           onClick={() => inputRef.current?.click()}
           disabled={uploading || loading}
-          className="!bg-gray-900 !text-white !rounded-none hover:!bg-lime-500 hover:!text-gray-900 disabled:opacity-60"
+          className="!bg-gray-900 !text-white dark:!bg-lime-500 dark:disabled:!bg-gray-700 dark:disabled:!text-gray-300 dark:disabled:opacity-100 dark:!text-gray-900 !rounded-none hover:!bg-lime-500 hover:!text-gray-900 dark:hover:!bg-lime-400 disabled:opacity-60"
         >
           {uploading ? "Uploading..." : hasResume ? "Replace Resume" : "Upload Resume"}
         </Button>
@@ -118,7 +118,7 @@ export default function StudentResume() {
             <h3 className="font-anton uppercase text-lg text-gray-900 dark:text-white">My Resume</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">PDF document</p>
             {resume?.uploadedAt && (
-              <p className="text-sm text-gray-500 dark:text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Uploaded on {new Date(resume.uploadedAt).toLocaleDateString()}
               </p>
             )}
@@ -126,17 +126,17 @@ export default function StudentResume() {
               href={fileUrl(resume!.resumeUrl!)}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-lime-600 dark:text-lime-400 underline inline-block mt-2"
+              className="text-sm text-lime-800 dark:text-lime-400 underline inline-block mt-2"
             >
               View Resume
             </a>
-            <p className="text-xs text-gray-500 dark:text-gray-500 mt-3">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
               This is the resume companies receive when you apply to a job.
             </p>
           </div>
           <button
             onClick={handleDelete}
-            className="text-red-600 hover:text-red-700 text-sm font-semibold uppercase tracking-wide shrink-0"
+            className="text-red-600 hover:text-red-700 text-sm font-semibold uppercase tracking-wide shrink-0 dark:text-red-400"
           >
             Delete
           </button>

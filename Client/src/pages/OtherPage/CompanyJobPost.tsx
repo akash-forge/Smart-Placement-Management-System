@@ -103,7 +103,7 @@ export default function CompanyJobPost() {
         </span>
         <h1 className="font-anton uppercase text-4xl sm:text-5xl leading-[0.95] text-gray-900 dark:text-white mt-2">
           Post a<br />
-          <span className="text-lime-600 dark:text-lime-400">New Job.</span>
+          <span className="text-lime-700 dark:text-lime-400">New Job.</span>
         </h1>
       </div>
 
@@ -144,7 +144,7 @@ export default function CompanyJobPost() {
           value={job.description}
           onChange={handleChange}
           required
-          className="w-full border rounded px-4 py-2"
+          className="w-full border rounded px-4 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-white border-gray-300 dark:border-gray-700 dark:placeholder-gray-500"
         />
         <Input
           type="text"
@@ -184,7 +184,7 @@ export default function CompanyJobPost() {
           name="employmentType"
           value={job.employmentType}
           onChange={handleChange}
-          className="w-full border rounded px-4 py-2"
+          className="w-full border rounded px-4 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-white border-gray-300 dark:border-gray-700 dark:placeholder-gray-500"
         >
           <option value="Full-time">Full-time</option>
           <option value="Part-time">Part-time</option>
@@ -220,7 +220,7 @@ export default function CompanyJobPost() {
         <Button
           type="submit"
           disabled={submitting || !isVerified}
-          className="w-full sm:w-auto !bg-gray-900 !text-white px-8 py-3 font-anton uppercase tracking-wide !rounded-none hover:!bg-lime-500 hover:!text-gray-900 transition-colors disabled:opacity-60"
+          className="w-full sm:w-auto !bg-gray-900 !text-white dark:!bg-lime-500 dark:disabled:!bg-gray-700 dark:disabled:!text-gray-300 dark:disabled:opacity-100 dark:!text-gray-900 px-8 py-3 font-anton uppercase tracking-wide !rounded-none hover:!bg-lime-500 hover:!text-gray-900 dark:hover:!bg-lime-400 transition-colors disabled:opacity-60"
         >
           {!isVerified ? "Pending Verification" : submitting ? "Posting..." : "Post Job →"}
         </Button>
