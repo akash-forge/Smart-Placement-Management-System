@@ -1,4 +1,3 @@
-// import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import "swiper/swiper-bundle.css";
@@ -10,20 +9,28 @@ import { ThemeProvider } from "./context/ThemeContext.tsx";
 import React from "react";
 import { persistor, store } from "./reduxStore/store.ts";
 import { PersistGate } from "redux-persist/lib/integration/react";
+import { GoogleOAuthProvider } from "@react-oauth/google";
+
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+const appTree = (
+  <Provider store={store}>
+    <ThemeProvider>
+      <AppWrapper>
+        <PersistGate loading={null} persistor={persistor}>
+          <App />
+        </PersistGate>
+      </AppWrapper>
+    </ThemeProvider>
+  </Provider>
+);
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <Provider store={store}>
-      {/* <StrictMode> */}
-      <ThemeProvider>
-        <AppWrapper>
-          <PersistGate loading={null} persistor={persistor}>
-            <App />
-          </PersistGate>
-        </AppWrapper>
-      </ThemeProvider>
-      {/* </StrictMode> */}
-    </Provider>
-  </React.StrictMode>,
+    {googleClientId ? (
+      <GoogleOAuthProvider clientId={googleClientId}>{appTree}</GoogleOAuthProvider>
+    ) : (
+      appTree
+    )}
+  </React.StrictMode>
 );
-

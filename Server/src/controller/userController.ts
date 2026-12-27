@@ -1,9 +1,12 @@
 import prisma from '../config/prisma';
-import { JWT_SECRET } from '../config/env';
+import { GOOGLE_CLIENT_ID, JWT_SECRET } from '../config/env';
 import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { OAuth2Client } from 'google-auth-library';
+
+const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID || undefined);
 
 // Delete the previous avatar file once replaced. Only files this server named (avatar-...) are touched.
 function removeOldAvatar(oldUrl?: string | null, newUrl?: string) {
@@ -109,6 +112,45 @@ export const createUser = async (req: any, res: any) => {
   }
 };
 
+async function buildAuthResponse(user: {
+  id: number;
+  name: string;
+  email: string;
+  role: 'ADMIN' | 'STAFF' | 'STUDENT' | 'COMPANY';
+  avatarUrl: string | null;
+}) {
+  const token = jwt.sign(
+    { id: user.id, email: user.email, name: user.name, role: user.role },
+    JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+
+  let verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED' = 'VERIFIED';
+  if (user.role === 'STUDENT') {
+    const student = await prisma.student.findUnique({ where: { userId: user.id } });
+    verificationStatus = student?.verificationStatus ?? 'PENDING';
+  } else if (user.role === 'STAFF') {
+    const staff = await prisma.staff.findUnique({ where: { userId: user.id } });
+    verificationStatus = staff?.verificationStatus ?? 'PENDING';
+  } else if (user.role === 'COMPANY') {
+    const company = await prisma.company.findUnique({ where: { userId: user.id } });
+    verificationStatus = company?.verificationStatus ?? 'PENDING';
+  }
+
+  return {
+    message: 'Login successful',
+    token,
+    userData: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      avatarUrl: user.avatarUrl,
+      verificationStatus,
+    },
+  };
+}
+
 //Check user details on Login
 export const loginUser = async (req: any, res: any) => {
   try {
@@ -125,39 +167,51 @@ export const loginUser = async (req: any, res: any) => {
       return res.status(401).json({ message: 'Invalid password' });
     }
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email, name: user.name, role: user.role },
-      JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    // ADMIN has no profile table of its own (nothing to verify), so it's
-    // treated as always-verified. The other three roles look up their own
-    // record's verificationStatus so the frontend can show a pending banner
-    // right after login, without a second request.
-    let verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED' = 'VERIFIED';
-    if (user.role === 'STUDENT') {
-      const student = await prisma.student.findUnique({ where: { userId: user.id } });
-      verificationStatus = student?.verificationStatus ?? 'PENDING';
-    } else if (user.role === 'STAFF') {
-      const staff = await prisma.staff.findUnique({ where: { userId: user.id } });
-      verificationStatus = staff?.verificationStatus ?? 'PENDING';
-    } else if (user.role === 'COMPANY') {
-      const company = await prisma.company.findUnique({ where: { userId: user.id } });
-      verificationStatus = company?.verificationStatus ?? 'PENDING';
-    }
-
-    const userData = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      avatarUrl: user.avatarUrl,
-      verificationStatus,
-    };
-    return res.status(200).json({ message: 'Login successful', token, userData, });
+    return res.status(200).json(await buildAuthResponse(user));
   } catch (error) {
     return res.status(500).json({ message: 'Login failed', error });
+  }
+};
+
+// POST /user/google — verify Google ID token and sign in or return profile for signup
+export const googleLogin = async (req: any, res: any) => {
+  try {
+    if (!GOOGLE_CLIENT_ID) {
+      return res.status(503).json({
+        message: 'Google Sign-In is not configured on the server. Add GOOGLE_CLIENT_ID to Server/.env.',
+      });
+    }
+
+    const { credential } = req.body;
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({ message: 'Google credential is required.' });
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+    if (!payload?.email || !payload.email_verified) {
+      return res.status(401).json({ message: 'Google account email could not be verified.' });
+    }
+
+    const user = await prisma.user.findUnique({ where: { email: payload.email } });
+    if (!user) {
+      return res.status(200).json({
+        needsRegistration: true,
+        googleProfile: {
+          name: payload.name || '',
+          email: payload.email,
+          avatarUrl: payload.picture || '',
+        },
+      });
+    }
+
+    return res.status(200).json(await buildAuthResponse(user));
+  } catch (error) {
+    console.error('Google login error:', error);
+    return res.status(401).json({ message: 'Invalid or expired Google credential.' });
   }
 };
 
@@ -246,24 +300,26 @@ export const patchData = async (req: any, res: any) => {
 
 //Delete user by ID
 export const deleteUserById = async (req: any, res: any) => {
-  const { id } = req.params;
+  const userId = Number(req.params.id);
+  if (isNaN(userId)) {
+    return res.status(400).json({ error: "Invalid user ID" });
+  }
 
   try {
     const user = await prisma.user.findUnique({
-      where: {
-        id: Number(id),
-      },
+      where: { id: userId },
     });
 
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
 
-    await prisma.user.delete({
-      where: {
-        id: Number(id),
-      },
-    });
+    await prisma.$transaction([
+      prisma.student.deleteMany({ where: { userId } }),
+      prisma.staff.deleteMany({ where: { userId } }),
+      prisma.company.deleteMany({ where: { userId } }),
+      prisma.user.delete({ where: { id: userId } }),
+    ]);
 
     res.json({ message: "User deleted successfully" });
   } catch (error) {

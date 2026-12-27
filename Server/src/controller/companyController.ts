@@ -149,7 +149,17 @@ export const verifyCompany = async (req: any, res: any) => {
 export const deleteCompany = async (req: any, res: any) => {
   try {
     const id = parseInt(req.params.id);
-    await prisma.company.delete({ where: { id } });
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid company ID' });
+
+    const company = await prisma.company.findUnique({ where: { id }, select: { userId: true } });
+    if (!company) return res.status(404).json({ message: 'Company not found' });
+
+    await prisma.$transaction([
+      prisma.job.updateMany({ where: { companyId: id }, data: { companyId: null } }),
+      prisma.company.delete({ where: { id } }),
+      prisma.user.delete({ where: { id: company.userId } }),
+    ]);
+
     res.json({ message: "Company deleted" });
   } catch (error) {
     res.status(500).json({ message: "Error deleting company", error });

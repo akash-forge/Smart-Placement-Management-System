@@ -209,7 +209,13 @@ export const deleteStudent = async (req: any, res: any) => {
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: 'Invalid student ID' });
 
-    await prisma.student.delete({ where: { id } });
+    const student = await prisma.student.findUnique({ where: { id }, select: { userId: true } });
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+
+    await prisma.$transaction([
+      prisma.student.delete({ where: { id } }),
+      prisma.user.delete({ where: { id: student.userId } }),
+    ]);
 
     res.status(200).json({ message: 'Student deleted' });
   } catch (error) {

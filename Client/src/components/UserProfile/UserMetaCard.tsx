@@ -99,6 +99,7 @@ export default function UserMetaCard() {
       }
       const saved = { ...formData, avatarUrl };
       await apiClient.put(`/profile/${userId}?role=${userRole}`, saved);
+      if (formData.name) dispatch(mergeUser({ name: formData.name }));
       setUser(saved); setFormData(saved); resetPhoto(); setEditMode(false);
     } catch (err: any) {
       alert(err?.response?.data?.message || "Failed to update profile.");

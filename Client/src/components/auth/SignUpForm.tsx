@@ -1,15 +1,16 @@
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Input from "../form/input/InputField";
 import Label from "../form/Label";
 import { Eye, EyeOff } from "lucide-react";
 import Checkbox from "../form/input/Checkbox";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "../../reduxStore/store";
 import { login } from "../../reduxStore/authSlice";
 import apiClient from "../../api/client";
 import { DEFAULT_AVATAR_URL } from "../../config/constants";
+import GoogleAuthButton, { GoogleProfile } from "./GoogleAuthButton";
 
 type FormData = {
   name: string;
@@ -33,6 +34,7 @@ export default function SignUpForm() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<FormData>();
 
@@ -41,8 +43,26 @@ export default function SignUpForm() {
   const [isChecked, setIsChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState(false);
+  const [googleAvatarUrl, setGoogleAvatarUrl] = useState<string | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
+
+  const applyGoogleProfile = (profile: GoogleProfile) => {
+    if (profile.name) setValue("name", profile.name);
+    if (profile.email) setValue("email", profile.email);
+    if (profile.avatarUrl) setGoogleAvatarUrl(profile.avatarUrl);
+    setGoogleNotice(true);
+    setError(null);
+  };
+
+  useEffect(() => {
+    const state = location.state as { googleProfile?: GoogleProfile } | null;
+    if (state?.googleProfile) {
+      applyGoogleProfile(state.googleProfile);
+    }
+  }, [location.state]);
 
   const selectedRole = watch("role");
 
@@ -73,7 +93,7 @@ export default function SignUpForm() {
       // record) rather than only ever falling back to one at render time —
       // that way every consumer of this data (API responses, other pages)
       // sees a real value instead of null.
-      avatarUrl: DEFAULT_AVATAR_URL,
+      avatarUrl: googleAvatarUrl || DEFAULT_AVATAR_URL,
     };
 
     try {
@@ -123,7 +143,7 @@ export default function SignUpForm() {
             phoneno: data.phoneno,
             role: data.role,
             password: data.password,
-            avatarUrl: DEFAULT_AVATAR_URL,
+            avatarUrl: googleAvatarUrl || DEFAULT_AVATAR_URL,
           });
       }
 
@@ -184,6 +204,15 @@ export default function SignUpForm() {
             Create your account — your details are reviewed before you get full access.
           </p>
         </div>
+
+        {/* Google Sign-Up */}
+        <GoogleAuthButton mode="signup" onPrefill={applyGoogleProfile} onError={setError} />
+
+        {googleNotice && (
+          <p className="mt-3 text-xs text-lime-800 bg-lime-100 dark:bg-lime-500/15 dark:text-lime-300 px-3 py-2 rounded">
+            Google account verified! Select your role and fill in the remaining details to finish registering.
+          </p>
+        )}
 
         {/* Divider */}
         <div className="relative py-3 sm:py-5">

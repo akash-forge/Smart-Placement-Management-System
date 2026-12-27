@@ -15,3 +15,4 @@ if (!process.env.JWT_SECRET) {
 export const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-insecure-secret';
 export const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 export const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
+export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';

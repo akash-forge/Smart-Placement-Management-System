@@ -156,9 +156,13 @@ export const deleteStaff = async (req: any, res: any) => {
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: 'Invalid staff ID' });
 
-    await prisma.staff.delete({
-      where: { id },
-    });
+    const staff = await prisma.staff.findUnique({ where: { id }, select: { userId: true } });
+    if (!staff) return res.status(404).json({ message: 'Staff not found' });
+
+    await prisma.$transaction([
+      prisma.staff.delete({ where: { id } }),
+      prisma.user.delete({ where: { id: staff.userId } }),
+    ]);
 
     res.status(200).json({ message: 'Staff deleted' });
   } catch (error) {

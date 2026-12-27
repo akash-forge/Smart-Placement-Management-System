@@ -1,5 +1,5 @@
 import express from 'express';
-import { createUser, deleteUserById, getAllUsers, getUserById, loginUser, patchData, putData } from '../controller/userController';
+import { createUser, deleteUserById, getAllUsers, getUserById, googleLogin, loginUser, patchData, putData } from '../controller/userController';
 import { verifyToken, requireRole } from '../middleware/auth';
 
 const router = express.Router();
@@ -8,6 +8,7 @@ const router = express.Router();
 // goes through /student, /staff, and /company.
 router.post('/', verifyToken, requireRole(['ADMIN']), createUser);
 router.post('/login', loginUser);
+router.post('/google', googleLogin);
 
 // Listing every user is sensitive (was previously exposing password hashes
 // to anyone, logged in or not) — restrict to admin.

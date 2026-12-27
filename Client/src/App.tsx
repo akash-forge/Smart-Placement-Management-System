@@ -44,13 +44,25 @@ export default function App() {
               <Route path="/profile/:id" element={<ProfilePage />} />
               <Route path="/job/:id" element={<JobDescriptionPage />} />
               <Route path="/job-page" element={<JobsPage />} />
+              <Route path="/userinfo" element={<UserInfoCard />} />
+            </Route>
+          </Route>
+
+          {/* Student only */}
+          <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
+            <Route element={<AppLayout />}>
               <Route path="/project" element={<StudentProjects />} />
               <Route path="/resume" element={<StudentResume />} />
               <Route path="/application" element={<StudentApplications />} />
               <Route path="/certificate" element={<StudentCertifications />} />
+            </Route>
+          </Route>
+
+          {/* Company / Staff / Admin */}
+          <Route element={<ProtectedRoute allowedRoles={["COMPANY", "STAFF", "ADMIN"]} />}>
+            <Route element={<AppLayout />}>
               <Route path="/jobpost" element={<CompanyJobPost />} />
               <Route path="/company-apply" element={<CompanyApplications />} />
-              <Route path="/userinfo" element={<UserInfoCard />} />
             </Route>
           </Route>
 

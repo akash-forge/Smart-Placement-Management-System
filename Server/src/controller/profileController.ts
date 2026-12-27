@@ -138,3 +138,61 @@ export const getUserProfile = async (req: any, res: any) => {
   }
 };
 
+export const updateUserProfile = async (req: any, res: any) => {
+  const id = Number(req.params.id);
+  const role = typeof req.query.role === "string" ? req.query.role.toUpperCase() : "";
+
+  if (isNaN(id)) {
+    return res.status(400).json({ message: "Invalid user id" });
+  }
+  if (req.user?.id !== id && req.user?.role !== "ADMIN") {
+    return res.status(403).json({ message: "You can only update your own profile." });
+  }
+
+  const { name, department, designation, registerNumber, batch, year } = req.body;
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (name) {
+        await tx.user.update({ where: { id }, data: { name } });
+      }
+
+      if (role === "STUDENT") {
+        const parsedYear = year !== undefined && year !== "" ? Number(year) : undefined;
+        await tx.student.update({
+          where: { userId: id },
+          data: {
+            ...(name ? { name } : {}),
+            ...(department !== undefined ? { department } : {}),
+            ...(registerNumber !== undefined ? { registerNumber } : {}),
+            ...(batch !== undefined ? { batch } : {}),
+            ...(parsedYear !== undefined && !isNaN(parsedYear) ? { year: parsedYear } : {}),
+          },
+        });
+      } else if (role === "STAFF") {
+        await tx.staff.update({
+          where: { userId: id },
+          data: {
+            ...(name ? { name } : {}),
+            ...(department !== undefined ? { department } : {}),
+            ...(designation !== undefined ? { designation } : {}),
+          },
+        });
+      } else if (role === "COMPANY") {
+        await tx.company.update({
+          where: { userId: id },
+          data: { ...(name ? { name } : {}) },
+        });
+      }
+    });
+
+    return res.status(200).json({ message: "Profile updated" });
+  } catch (error: any) {
+    console.error("Failed to update profile:", error);
+    if (error?.code === "P2002") {
+      return res.status(409).json({ message: "Register number already exists." });
+    }
+    return res.status(500).json({ message: "Failed to update profile" });
+  }
+};
+
